@@ -3,7 +3,7 @@ import { AppModule } from './app.module';
 
 
 async function bootstrap() {
-  console.log('Starting application...');
+  console.log(process.env.PORT);
   const app = await NestFactory.create(AppModule);
   await app.listen(process.env.PORT);
 }
