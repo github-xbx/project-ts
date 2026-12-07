@@ -1,33 +1,36 @@
 {
+  
   "compilerOptions": {
+    "target": "es2023",
+    "lib": ["ES2023"],
+    "module": "esnext",
     "types": ["node"],
-    /* 基础编译选项 */
-    "target": "ES2021",                                  /* 编译目标版本 */
-    "module": "es2022",                               /* 使用 CommonJS 模块系统 */
-    "lib": ["ES2021"],                                  /* 引入 ES2021 标准库 */
+    
 
-    /* 输出与调试 */
-    "outDir": "./dist",   
-    "rootDir": "./src",                            
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true,
+
+    /* 输出与调试 */       
     "sourceMap": true,                                  /* 生成 source map 便于调试  */
     "incremental": true,                                /* 启用增量编译，加快构建速度  */
 
     /* 模块解析与互操作性 */
-    "moduleResolution": "node",  
-    "ignoreDeprecations": "6.0",                       /* 使用 Node.js 风格的模块解析 */
+    
+    "ignoreDeprecations": "6.0",                        /* 使用 Node.js 风格的模块解析 */
     "esModuleInterop": true,                            /* 改善 CommonJS 和 ES Module 的互操作性*/
     "allowSyntheticDefaultImports": true,               /* 允许从没有默认导出的模块中默认导入  */
 
-    /* NestJS 核心依赖 */
-    "experimentalDecorators": true,                     /* 启用装饰器语法  */
-    "emitDecoratorMetadata": true,                      /* 为装饰器生成元数据，依赖注入所必需  */
-
-    /* 类型检查（相对宽松，与 NestJS 模板一致） */
-    "strict": false,                                    /* 不启用全部严格检查 */
-    "noImplicitAny": false,                             /* 允许隐式 any 类型  */
-    "strictBindCallApply": false,                       /* 不严格要求 bind/call/apply 的参数  */
-    "forceConsistentCasingInFileNames": true,           /* 强制文件名大小写一致  */
-    "noFallthroughCasesInSwitch": true,                 /* 检查 switch 语句是否有遗漏的 break  */
+  
 
     /* 其他 */
     "skipLibCheck": true,                               /* 跳过声明文件的类型检查，加快编译 */
@@ -35,5 +38,5 @@
     "removeComments": true,                             /* 移除编译后的注释  */
   
   },
-  "exclude": ["node_modules", "dist", "test", "**/*.spec.ts"] /* 排除不需要编译的文件和文件夹 */
+  
 }
