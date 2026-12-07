@@ -2,7 +2,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-
+import { buildCode } from "../resources/build";
 
 
 //1.创建服务器实例
@@ -29,15 +29,22 @@ server.registerTool(
 
         // 你的构建逻辑...
         try {
-        // const result = await execAsync(command, { cwd: projectPath });
-        return {
-            content: [{ type: 'text', text: `构建成功：${command} @ ${projectPath}` }],
-        };
+            // const result = await execAsync(command, { cwd: projectPath });
+
+            const result = await buildCode(projectPath, command);
+            console.log(`[build-code-tool] 构建结果: ${result.stdout}`);
+            if (result.stderr) {
+                console.log(`[build-code-tool] 构建错误: ${result.stderr}`);
+            }
+
+            return {
+                content: [{ type: 'text', text: `构建成功：${command} @ ${projectPath}` }],
+            };
         } catch (err) {
-        return {
-            content: [{ type: 'text', text: `构建失败：${(err as Error).message}` }],
-            isError: true,
-        };
+            return {
+                content: [{ type: 'text', text: `构建失败：${(err as Error).message}` }],
+                isError: true,
+            };
         }
     }
     
