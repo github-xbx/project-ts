@@ -1,52 +1,36 @@
-import { createFFmpeg } from "@ffmpeg/ffmpeg";
-import type { FFmpeg } from "@ffmpeg/ffmpeg";
-import { createRequire } from "node:module";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import ffmpegPath from "ffmpeg-static";
 
-const require = createRequire(import.meta.url);
+const execFileAsync = promisify(execFile);
 
-let instance: FFmpeg | undefined;
-let loading: Promise<FFmpeg> | undefined;
-
-async function loadFFmpeg(): Promise<FFmpeg> {
-  const corePath = require.resolve("@ffmpeg/core-st/dist/ffmpeg-core.js");
-  const ffmpeg = createFFmpeg({ log: false, mainName: "main", corePath });
-
-  /*
-   * Node 22 的全局 fetch 不支持本地文件路径，会干扰 Emscripten
-   * 读取 ffmpeg-core.wasm；临时关闭后让它走 fs 回退逻辑。
-   */
-  const originalFetch = globalThis.fetch;
-  globalThis.fetch = undefined as unknown as typeof fetch;
-  try {
-    await ffmpeg.load();
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
-
-  return ffmpeg;
+export interface FFmpegResult {
+  stdout: string;
+  stderr: string;
 }
 
-/** 获取单例 FFmpeg 实例（首次调用时才加载 WASM，约 24MB 内存） */
-export function getFFmpeg(): Promise<FFmpeg> {
-  if (instance?.isLoaded()) return Promise.resolve(instance);
-
-  if (!loading) {
-    loading = loadFFmpeg()
-      .then((ffmpeg) => {
-        instance = ffmpeg;
-        return ffmpeg;
-      })
-      .finally(() => {
-        loading = undefined;
-      });
-  }
-
-  return loading;
+/** ffmpeg-static 提供的可执行文件路径（若不可用则为 null） */
+export function getFFmpegPath(): string | null {
+  return ffmpegPath ?? null;
 }
 
-/** 执行 ffmpeg 命令，参数与原生 CLI 一致 */
-export async function runFFmpeg(args: string[]): Promise<FFmpeg> {
-  const ffmpeg = await getFFmpeg();
-  await ffmpeg.run(...args);
-  return ffmpeg;
+/**
+ * 执行 ffmpeg 命令。
+ * 参数与原生 CLI 一致，例如 ["-i", "in.mp3", "out.wav"]。
+ */
+export async function runFFmpeg(
+  args: string[],
+  options?: { cwd?: string; timeout?: number; maxBuffer?: number },
+): Promise<FFmpegResult> {
+  if (!ffmpegPath) {
+    throw new Error("ffmpeg-static 未提供可用的 ffmpeg 可执行文件");
+  }
+
+  const { stdout, stderr } = await execFileAsync(ffmpegPath, args, {
+    cwd: options?.cwd,
+    timeout: options?.timeout ?? 0,
+    maxBuffer: options?.maxBuffer ?? 16 * 1024 * 1024,
+  });
+
+  return { stdout, stderr };
 }

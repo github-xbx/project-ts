@@ -6,4 +6,4 @@ export { defineModule } from "./module.js";
 export type { McpModule } from "./module.js";
 export { startStdioServer } from "./runtime.js";
 export { exampleModules } from "./examples/index.js";
-export { getFFmpeg, runFFmpeg } from "./services/ffmpeg.js";
+export { getFFmpegPath, runFFmpeg } from "./services/ffmpeg.js";
